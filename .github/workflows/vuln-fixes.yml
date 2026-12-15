@@ -43,7 +43,7 @@ jobs:
           token: ${{ github.token }}
 
       - name: Scan Shoe Lab
-        run: trivy fs --format sarif --output "$RUNNER_TEMP/trivy-results.sarif" target-repo
+        run: trivy fs --offline-scan --format sarif --output "$RUNNER_TEMP/trivy-results.sarif" target-repo
 
       - name: Remediate and create pull request
         env:
@@ -59,7 +59,7 @@ jobs:
             --pull-request main
 
       - name: Rescan remediated repository
-        run: trivy fs --format sarif --output "$RUNNER_TEMP/rescan.sarif" "$LOCKSTITCH_WORKSPACE"
+        run: trivy fs --offline-scan --format sarif --output "$RUNNER_TEMP/rescan.sarif" "$LOCKSTITCH_WORKSPACE"
 
       - name: Validate tracked issues
         env:
