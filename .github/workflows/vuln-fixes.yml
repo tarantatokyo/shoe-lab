@@ -3,7 +3,6 @@ name: Automated Patching
 on:
   workflow_dispatch:
 
-
 permissions:
   contents: read
 
@@ -14,7 +13,7 @@ jobs:
       LOCKSTITCH_WORKSPACE: ${{ github.workspace }}/lockstitch-workspace
 
     steps:
-      - uses: actions/checout@v4
+      - uses: actions/checkout@v4
         with:
           repository: tarantatokyo/shoe-lab
           path: target-repo
@@ -50,30 +49,29 @@ jobs:
           LOCKSTITCH_GIT_USER_NAME: lockstitch
           LOCKSTITCH_GIT_USER_EMAIL: christian.b.ballester@gmail.com
         run: |
-          ./target/release/lockstitch remediate \
+          ./lockstitch/target/release/lockstitch remediate \
             --repo-url https://github.com/tarantatokyo/shoe-lab.git \
             --input-report "$RUNNER_TEMP/trivy-results.sarif" \
             --write-files \
             --track github \
             --pull-request main
-          
+
       - name: Rescan remediated repository
         run: trivy fs --format sarif --output "$RUNNER_TEMP/rescan.sarif" "$LOCKSTITCH_WORKSPACE"
-          
+
       - name: Validate tracked issues
         env:
-        LOCKSTITCH_REPO_TOKEN: ${{ secrets.LOCKSTITCH_REPO_TOKEN }}
+          LOCKSTITCH_REPO_TOKEN: ${{ secrets.LOCKSTITCH_REPO_TOKEN }}
         run: |
-          ./target/release/lockstitch validate \
+          ./lockstitch/target/release/lockstitch validate \
             --report "$RUNNER_TEMP/rescan.sarif" \
             --run-metadata "$LOCKSTITCH_WORKSPACE/lockstitch-run.json"
-          
+
       - name: Upload remediation report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lockstitch-remediation-report
-          path: ${{ runner.temp }}/lockstitch-workspace/remediation-report.html
+          path: ${{ github.workspace }}/lockstitch-workspace/remediation-report.html
           if-no-files-found: ignore
           retention-days: 7
-          
