@@ -46,15 +46,15 @@ jobs:
       - name: Download LockStitch Release
         env:
           GH_TOKEN: ${{ github.token }}
-          run: |
-            mkdir -p "$RUNNER_TEMP/lockstitch"
-            
-            gh release download "$LOCKSTITCH_VERSION" \
-              --repo tarantatokyo/lockstitch \
-              --pattern lockstitch-linux-x64 \
-              --dir "$RUNNER_TEMP/lockstitch"
-            
-            chmod +x "$RUNNER_TEMP/lockstitch/lockstitch-linux-64"
+        run: |
+          mkdir -p "$RUNNER_TEMP/lockstitch"
+          
+          gh release download "$LOCKSTITCH_VERSION" \
+            --repo tarantatokyo/lockstitch \
+            --pattern lockstitch-linux-x64 \
+            --dir "$RUNNER_TEMP/lockstitch"
+          
+          chmod +x "$RUNNER_TEMP/lockstitch/lockstitch-linux-64"
 
       - name: Remediate and create pull request
         env:
