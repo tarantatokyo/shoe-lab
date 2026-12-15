@@ -20,6 +20,18 @@ jobs:
           token: ${{ github.token }}
           persist-credentials: false
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: 'target-repo/**/pom.xml'
+
+      - name: Resolve Maven Dependencies
+        working-directory: target-repo
+        run: mvn dependency:resolve -B
+
       - uses: actions/checkout@v4
         with:
           repository: tarantatokyo/lockstitch
