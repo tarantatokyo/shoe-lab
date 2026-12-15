@@ -24,7 +24,7 @@ jobs:
         with:
           repository: tarantatokyo/lockstitch
           path: lockstitch
-          token: ${{ github.token }}
+          token: ${{ secrets.LOCKSTITCH_REPO_TOKEN }}
           persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@stable
