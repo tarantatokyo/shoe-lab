@@ -45,7 +45,7 @@ jobs:
 
       - name: Download LockStitch Release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.LOCKSTITCH_REPO_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/lockstitch"
           
@@ -54,7 +54,7 @@ jobs:
             --pattern lockstitch-linux-x64 \
             --dir "$RUNNER_TEMP/lockstitch"
           
-          chmod +x "$RUNNER_TEMP/lockstitch/lockstitch-linux-64"
+          chmod +x "$RUNNER_TEMP/lockstitch/lockstitch-linux-x64"
 
       - name: Remediate and create pull request
         env:
