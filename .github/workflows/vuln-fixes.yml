@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       LOCKSTITCH_WORKSPACE: ${{ github.workspace }}/lockstitch-workspace
+      LOCKSTITCH_VERSION: v0.0.1
 
     steps:
       - uses: actions/checkout@v4
@@ -32,21 +33,6 @@ jobs:
         working-directory: target-repo
         run: mvn dependency:resolve -B
 
-      - uses: actions/checkout@v4
-        with:
-          repository: tarantatokyo/lockstitch
-          path: lockstitch
-          token: ${{ secrets.LOCKSTITCH_REPO_TOKEN }}
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - run: cargo test
-        working-directory: lockstitch
-
-      - run: cargo build --release
-        working-directory: lockstitch
-
       - name: Install Trivy
         uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
         with:
@@ -57,13 +43,26 @@ jobs:
       - name: Scan Shoe Lab
         run: trivy fs --offline-scan --format sarif --output "$RUNNER_TEMP/trivy-results.sarif" target-repo
 
+      - name: Download LockStitch Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          run: |
+            mkdir -p "$RUNNER_TEMP/lockstitch"
+            
+            gh release download "$LOCKSTITCH_VERSION" \
+              --repo tarantatokyo/lockstitch \
+              --pattern lockstitch-linux-x64 \
+              --dir "$RUNNER_TEMP/lockstitch"
+            
+            chmod +x "$RUNNER_TEMP/lockstitch/lockstitch-linux-64"
+
       - name: Remediate and create pull request
         env:
           LOCKSTITCH_REPO_TOKEN: ${{ secrets.LOCKSTITCH_REPO_TOKEN }}
           LOCKSTITCH_GIT_USER_NAME: lockstitch
           LOCKSTITCH_GIT_USER_EMAIL: christian.b.ballester@gmail.com
         run: |
-          ./lockstitch/target/release/lockstitch remediate \
+          "$RUNNER_TEMP/lockstitch/lockstitch-linux-x64" remediate \
             --repo-url https://github.com/tarantatokyo/shoe-lab.git \
             --input-report "$RUNNER_TEMP/trivy-results.sarif" \
             --write-files \
@@ -77,7 +76,7 @@ jobs:
         env:
           LOCKSTITCH_REPO_TOKEN: ${{ secrets.LOCKSTITCH_REPO_TOKEN }}
         run: |
-          ./lockstitch/target/release/lockstitch validate \
+          "$RUNNER_TEMP/lockstitch/lockstitch-linux-x64" validate \
             --report "$RUNNER_TEMP/rescan.sarif" \
             --run-metadata "$LOCKSTITCH_WORKSPACE/lockstitch-run.json"
 
